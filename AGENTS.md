@@ -1,6 +1,6 @@
 # Galin
 
-(O repositório e a pasta ainda se chamam `galinho`, nome antigo.)
+Repositório: github.com/isaiasaltoe/galin (público). A pasta local ainda pode se chamar `galinho`, nome antigo.
 
 IA com a personalidade de um torcedor do Flamengo: opinativa, passional e informal, sem
 tom de assistente. Usa API para fatos (resultados, classificação) e RAG para opiniões.
