@@ -1,28 +1,15 @@
-import os
-from dotenv import load_dotenv
-from openai import OpenAI
-
-load_dotenv()
-
-client = OpenAI(
-  api_key=os.getenv("LLM_API_KEY"),
-  base_url=os.getenv("LLM_BASE_URL"),
-)
-
-model=os.getenv("LLM_MODEL")
+"""Chat com o Galin no terminal. Digite "sair" para encerrar."""
+from galin import responder
 
 mensagens = []
 
 while True:
-  pergunta = input("Você: ")
-  if pergunta.lower() == "sair":
-    break
-  
-  mensagens.append({"role": "user", "content": pergunta})
+    pergunta = input("Você: ")
+    if pergunta.strip().lower() == "sair":
+        break
 
-  resposta = client.chat.completions.create(model=model, messages=mensagens)
-        
-  texto = resposta.choices[0].message.content
-  mensagens.append({"role": "assistant", "content": texto})
+    mensagens.append({"role": "user", "content": pergunta})
+    texto = responder(mensagens)
+    mensagens.append({"role": "assistant", "content": texto})
 
-  print(f"\nIA: {texto}\n")
+    print(f"\nGalin: {texto}\n")

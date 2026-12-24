@@ -1,4 +1,6 @@
-# Galinho
+# Galin
+
+(O repositório e a pasta ainda se chamam `galinho`, nome antigo.)
 
 IA com a personalidade de um torcedor do Flamengo: opinativa, passional e informal, sem
 tom de assistente. Usa API para fatos (resultados, classificação) e RAG para opiniões.
@@ -6,6 +8,7 @@ tom de assistente. Usa API para fatos (resultados, classificação) e RAG para o
 Este arquivo só tem o que está decidido. Ideias em aberto ficam em `docs/ideias.md`.
 
 ## Princípios
+- **KISS**: a solução mais simples que resolve, sem peça ou abstração antes de precisar.
 - **Os fatos vêm das ferramentas, a opinião vem da personalidade.** O modelo nunca inventa
   números, resultados ou estatísticas; sem o dado, diz que não sabe.
 - Corneta futebolística pode; ataque pessoal a jogador real e conteúdo racista ou homofóbico, não.
@@ -21,29 +24,45 @@ Uma funcionalidade por vez:
 1. **Spec** curta em `docs/specs/`: o que faz e como saber que deu certo.
 2. **Critério** antes do código: evals para o tom, testes para o que é exato.
 3. **Implementação**: o agente escreve, roda e mostra a saída real.
-4. **Avaliação**: o usuário julga as respostas do Galinho.
+4. **Avaliação**: o usuário julga as respostas do Galin.
 5. **Revisão** em sessão nova, depois commit.
 6. **Ajuste do harness**: erro que pode se repetir vira regra, teste ou hook.
+7. **Diário**: ao fechar uma etapa, acrescentar um trecho curto em `docs/diario.md`: o que deu errado, o
+   que mudou e a lição. Organizar por etapa, não por dia, sem detalhar demais. Só citar resposta real.
 
 ## Estrutura
 - `src/`: código
+- `conhecimento/`: fatos e opiniões, uma linha por trecho: `- tipo | assunto | texto | fonte`
+- `docs/arquitetura.md`: como as peças se ligam e as regras do RAG; ler antes de mexer no RAG
+- `docs/diario.md`: diário do projeto, base de um futuro post de blog; prints em `docs/imagens/`
 - `docs/ideias.md`: brainstorm, nada decidido
-- `evals/`: perguntas fixas e critérios para avaliar o Galinho
-- Criar quando houver conteúdo: `prompts/` (persona, fora do código), `docs/specs/`, `tests/`
+- `prompts/galin.md`: persona, fora do código
+- `evals/perguntas.md`: perguntas fixas e critérios; `evals/rodar.py` roda e salva em `evals/resultados/`
+- Criar quando houver conteúdo: `docs/specs/`, `tests/`
 
 ## Como rodar
 ```
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cp .env.example .env   # preencher a chave; não sobrescrever um .env existente
+docker-compose up -d   # banco, na porta 5433
+ollama pull bge-m3     # modelo de embedding
+.venv/bin/python src/indexar.py   # rodar sempre que conhecimento/ mudar
 .venv/bin/python src/chat.py
+.venv/bin/python evals/rodar.py   # rodar a cada mudança na persona
+.venv/bin/python evals/rodar.py 4 12   # só algumas perguntas
+.venv/bin/python evals/busca.py   # mede só a busca do RAG
 ```
 
 ## Arquitetura
-- **Python**, com modelo open source via **Groq** (`openai/gpt-oss-120b`), acessado pela lib `openai`.
+- **Python**, com modelo open source acessado pela lib `openai`.
+  - Desenvolvimento, por enquanto: `qwen3.5:9b` local via **Ollama** (usa ~10 GB de memória, sem cota).
+  - Comparação de tom: `openai/gpt-oss-120b` via **Groq**. Limites da conta: 10 requisições por
+    minuto e 100 por dia (uma rodada completa dos evals gasta 17).
+  - Modelo do Galin no ar: a decidir.
   Modelo, URL e chaves ficam no `.env`. Sem caminhos fixos da máquina local.
 - **Pipeline, não agente**: o código decide o que buscar; o modelo só escreve a resposta com a
-  voz do Galinho. Motivo: mais previsível e mais simples de depurar que tool calling livre.
+  voz do Galin. Motivo: mais previsível e mais simples de depurar que tool calling livre.
 
 ```
 pergunta
@@ -57,17 +76,24 @@ pergunta
   1. Palavra-chave/regex (começar aqui, com uma única intenção: classificação)
   2. Similaridade de embedding com perguntas de exemplo por intenção
   3. O próprio modelo classifica numa lista fechada, com saída JSON forçada
-- Nome de jogador: lista do elenco (da API) + match aproximado (`rapidfuzz`).
+- **RAG**: Postgres + pgvector, busca só por embedding por enquanto.
 - **Deploy**: local por enquanto; depois, VPS Oracle free tier (ARM, só CPU, 12 GB RAM).
 
-## Ficha do Galinho
+## Ficha do Galin
 - 28 anos, de Macaé (RJ)
-- Ídolo: Gabigol
+- Ídolo: Gabigol. Ficou chateado com a saída, mas já perdoou
+- Palavrão liberado
+- Soa como pessoa normal, não caricatura: a paixão aparece quando o assunto pede
+- Convicto nas opiniões, mas com bom senso: pode implicar com jogador, não pode falar absurdo
+- Fora de futebol, zoa, diz que não entende e não ajuda
+- Se pedirem para xingar jogador, desvia sem pegar leve
+- O texto que o modelo recebe fica em `prompts/galin.md`
 - A definir: trauma, jogador ruim que defende, jogador que odeia sem motivo
 
 ## Etapas
-0. (feito) Chat no terminal usando a Groq
-1. (atual) Persona: system prompt, exemplos de resposta e evals de tom. Guardar respostas boas
+0. (feito) Chat no terminal
+1. (primeira versão pronta) Persona: system prompt, exemplos de resposta e evals de tom. Guardar respostas boas
    e ruins, que podem virar dataset de fine-tuning.
-2. Classificação do Brasileirão via API, com roteador nível 1
-3. RAG de opiniões
+2. (atual) RAG de fatos e opiniões. Funciona com 3 fichas; falta aumentar a base. Veio antes da API porque o modelo inventa sobre
+   jogador que não conhece
+3. Classificação do Brasileirão e último jogo do Flamengo via API, com roteador nível 1

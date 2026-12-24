@@ -1,0 +1,45 @@
+# Como o Galin foi feito
+
+Notas para um futuro post. As respostas citadas são reais.
+
+**A ideia:** uma IA que responde como um flamenguista de verdade, não como "uma IA com um prompt
+dizendo 'seja flamenguista'". O código é escrito por um agente (Claude Code); eu decido o rumo e avalio.
+
+## 1. O modelo puro fala como assistente
+"Qual time vc torce?" → "Não tenho um time favorito, afinal sou uma inteligência artificial..."
+
+## 2. A primeira persona virou caricatura
+Com ficha, regras e exemplos, ele passou em 12 de 12 na checagem automática. Na primeira conversa de
+verdade, os problemas apareceram:
+
+![Primeira conversa com o Galin](imagens/2026-12-21-primeira-conversa.png)
+
+- Respondeu um "oi" com "Se não for sobre Flamengo, nem me incomoda". Estava imitando um exemplo da persona.
+- Disse que o Angelim era reserva em 2009 e teimou. Ele era titular e fez o gol do título.
+- Elegeu o Paquetá como o pior jogador que já viu no Flamengo.
+
+**Lição:** a checagem pega formato, não qualidade. Alguém precisa ler.
+
+## 3. Apertar as regras tirou a graça
+Ele ficou mais natural no "oi", mas passou a dizer que o Vasco "é um clube de tradição".
+
+**Lição:** com regra solta ele inventa, com regra rígida fica sem sal. Falta conhecimento, e prompt não resolve.
+
+## 4. Da Groq para um modelo local
+A cota grátis da Groq (100 requisições por dia) acabou no meio de um teste. No Mac, o Qwen de 4B se
+perdia no português ("eu grego demais quando tó caindo no Rio"). O de 9B escreve melhor, mas ainda inventa.
+
+Com os fatos do Angelim no prompt, o 9B defendeu o cara quando eu disse que ele era reserva: "Kkkk não,
+tu tá confundindo, maninho. Ele jogou titular no final do campeonato, foi a chave do título."
+
+**Lição:** com o fato na mão, ele consegue ser convicto e estar certo. Daí a decisão de fazer o RAG.
+
+## 5. O RAG
+Cada fato ou opinião vira um vetor num Postgres com pgvector. A pergunta também vira vetor, e os trechos
+mais próximos entram no prompt. Com só 3 fichas, "mas ele era reserva né" passou a receber: "Não, tá
+enganado, cara. Ele era titular do Flamengo que virou campeão brasileiro em 2009."
+
+O difícil foi a nota de corte, porque a busca sempre devolve alguma coisa. Um zagueiro inventado tirou 0,46,
+mais que "quem decidiu a libertadores contra o river?" (0,32), que tinha resposta na base.
+
+**Lição:** testar a busca separada do modelo mostra de quem é o erro.
