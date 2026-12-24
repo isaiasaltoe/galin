@@ -11,30 +11,37 @@ passaram pelo clube. A ideia é fugir da "IA normal com um prompt dizendo 'seja 
 
 ## Como funciona
 
+```mermaid
+flowchart TD
+    subgraph indexacao["Indexação"]
+        W["Wikipédia<br/>770 páginas de jogadores"] -->|coletar.py| T["Texto limpo"]
+        T -->|indexar.py| C["~10 mil trechos<br/>até ~800 caracteres, por seção"]
+        C --> E1["Embedding<br/>bge-m3"]
+        C --> TS["Termos<br/>tsvector em português"]
+    end
+
+    E1 --> DB[("Postgres + pgvector")]
+    TS --> DB
+
+    subgraph conversa["Conversa"]
+        P["Pergunta"] --> E2["Embedding<br/>bge-m3"]
+        E2 --> V["Busca por sentido<br/>distância de cosseno, top 50"]
+        P --> K["Busca por palavra<br/>ts_rank, top 50"]
+        V --> R["Fusão RRF<br/>1 / (60 + posição)"]
+        K --> R
+        R --> F{"Similaridade<br/>≥ 0,47?"}
+        F -->|sim| M["Prompt<br/>persona + 3 trechos + histórico"]
+        F -->|não| N["Prompt<br/>persona + histórico"]
+        M --> L["LLM<br/>gpt-oss-120b via Groq"]
+        N --> L
+        L --> A["Resposta do Galin"]
+    end
+
+    DB --> V
+    DB --> K
 ```
-pergunta → busca na base → persona + trechos encontrados → modelo de linguagem → resposta
-```
 
-- **Persona:** um texto que define quem é o Galin e como ele fala.
-- **Base de conhecimento (RAG):** 770 páginas de jogadores do Flamengo na Wikipédia, divididas em cerca de
-  10 mil trechos e guardadas em Postgres com pgvector.
-- **Busca híbrida:** por sentido (embedding) e por palavra.
-- **Modelo:** open source, trocável por configuração. Hoje, `gpt-oss-120b` via Groq.
-
-O princípio: os fatos vêm da base, o jeito de falar vem da persona.
-
-## Como está sendo feito
-
-O código é escrito por um agente de IA (Claude Code). Eu decido o rumo, converso com o Galin e avalio as
-respostas. O foco é aprender sobre RAG e sobre o que fica em volta do modelo: instruções, testes e limites.
-
-Cada mudança passa por perguntas fixas, para comparar o antes e o depois. O que deu errado e o que mudou está
-no [diário](docs/diario.md), e o desenho técnico, na [arquitetura](docs/arquitetura.md).
-
-## Próximos passos
-
-- Opinião de torcida na base
-- Classificação e resultados por uma API de futebol
+Mais detalhes na [arquitetura](docs/arquitetura.md).
 
 ## Licença
 
