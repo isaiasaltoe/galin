@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!-- Fonte do desenho do README. Depois de editar, exportar de novo para como-funciona.png:
+     chrome --headless --window-size=1000,444 --force-device-scale-factor=2 \
+       --screenshot=como-funciona.png como-funciona.html -->
+<head>
+<meta charset="utf-8">
+<title>Como o Galin funciona</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { width: 1000px; height: 444px; position: relative; overflow: hidden;
+         background: #121010; color: #f6f1ef; font: 15px/1.35 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif }
+  section { position: absolute; top: 24px; width: 296px; height: 396px; padding: 20px; border-radius: 12px; background: #1d1919 }
+  section:nth-of-type(1) { left: 24px } section:nth-of-type(2) { left: 352px } section:nth-of-type(3) { left: 680px }
+  h2 { font-size: 19px; line-height: 28px; display: flex; justify-content: space-between; align-items: baseline }
+  h2 small { font-size: 13px; font-weight: 400; color: #b3a5a1 }
+  .c { position: absolute; left: 20px; width: 256px; height: 84px; padding: 0 16px; border-radius: 10px;
+       background: #2b2524; display: flex; flex-direction: column; justify-content: center }
+  .c:nth-of-type(1) { top: 68px } .c:nth-of-type(2) { top: 180px } .c:nth-of-type(3) { top: 292px }
+  b { font-size: 16px } .c span { font-size: 14px; color: #c9bdb9 }
+  .dois { flex-direction: row; gap: 8px; padding: 0; background: none }
+  .dois div { flex: 1; border-radius: 10px; background: #2b2524; display: flex; flex-direction: column; justify-content: center; padding: 0 14px }
+  .fala { background: #f6f1ef; color: #1d1919; border-radius: 16px 16px 16px 4px }
+  .galin { background: #c4161c; color: #fff; border-radius: 16px 16px 4px 16px }
+  svg { position: absolute; inset: 0; fill: none; stroke: #b3a5a1; stroke-width: 1.75 }
+</style>
+</head>
+<body>
+  <section>
+    <h2>1. Preparar <small>uma vez</small></h2>
+    <div class="c"><b>Wikipédia</b><span>770 páginas de jogadores</span></div>
+    <div class="c"><b>10 mil trechos</b><span>com jogador e clube no título</span></div>
+    <div class="c"><b>Postgres + pgvector</b><span>guarda o sentido e as palavras</span></div>
+  </section>
+  <section>
+    <h2>2. Buscar <small>a cada pergunta</small></h2>
+    <div class="c fala">o obina era bom?</div>
+    <div class="c dois"><div><b>Por sentido</b><span>embedding</span></div><div><b>Por palavra</b><span>texto</span></div></div>
+    <div class="c"><b>3 melhores trechos</b><span>ou nenhum, se nada for parecido</span></div>
+  </section>
+  <section>
+    <h2>3. Responder</h2>
+    <div class="c"><b>Prompt</b><span>persona + trechos + conversa</span></div>
+    <div class="c"><b>Modelo de linguagem</b><span>gpt-oss-120b, via Groq</span></div>
+    <div class="c galin">“...a torcida até cantava Obina melhor que Eto’o”</div>
+  </section>
+  <svg viewBox="0 0 1000 444" aria-hidden="true">
+    <defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3a5a1" stroke="none"/></marker></defs>
+    <g marker-end="url(#p)">
+      <path d="M172 180V200"/><path d="M172 292V312"/>
+      <path d="M500 180V200"/><path d="M500 292V312"/>
+      <path d="M828 180V200"/><path d="M828 292V312"/>
+      <path d="M304 358H328Q336 358 336 350V254Q336 246 344 246H368"/>
+      <path d="M632 358H656Q664 358 664 350V142Q664 134 672 134H696"/>
+    </g>
+  </svg>
+</body>
+</html>

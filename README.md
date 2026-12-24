@@ -11,7 +11,7 @@ passaram pelo clube. A ideia é fugir da "IA normal com um prompt dizendo 'seja 
 
 ## Como funciona
 
-![Da Wikipédia ao pgvector; da pergunta à busca híbrida, persona + LLM e resposta](docs/imagens/como-funciona.svg)
+![Preparar: a Wikipédia vira 10 mil trechos no Postgres. Buscar: a pergunta acha os 3 melhores, por sentido e por palavra. Responder: o modelo escreve com a persona do Galin.](docs/imagens/como-funciona.png)
 
 Mais detalhes na [arquitetura](docs/arquitetura.md).
 
