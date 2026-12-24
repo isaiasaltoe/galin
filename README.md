@@ -11,12 +11,7 @@ passaram pelo clube. A ideia é fugir da "IA normal com um prompt dizendo 'seja 
 
 ## Como funciona
 
-```mermaid
-flowchart LR
-    W[Wikipédia] --> E[Embedding] --> DB[(pgvector)]
-    P[Pergunta] --> B[Busca híbrida] --> L[Persona + LLM] --> R[Resposta]
-    DB --> B
-```
+![Da Wikipédia ao pgvector; da pergunta à busca híbrida, persona + LLM e resposta](docs/imagens/como-funciona.svg)
 
 Mais detalhes na [arquitetura](docs/arquitetura.md).
 

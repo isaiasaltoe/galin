@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 244" role="img" aria-labelledby="titulo">
+  <title id="titulo">A Wikipédia vira embedding e vai para o pgvector. A pergunta passa pela busca híbrida, que consulta o pgvector, depois por persona e LLM, até a resposta.</title>
+  <defs>
+    <marker id="p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3a3a3"/></marker>
+  </defs>
+  <style>
+    text { font: 600 16px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle; fill: #f5f5f5 }
+    .r { font-size: 13px; font-weight: 500; text-anchor: start; fill: #a3a3a3 }
+    .n { fill: #262626; stroke: #525252 }
+    .v { fill: #c4161c }
+    .s { fill: none; stroke: #a3a3a3; stroke-width: 1.5 }
+  </style>
+  <rect width="900" height="244" rx="12" fill="#141414"/>
+  <text class="r" x="28" y="38">Base</text>
+  <text class="r" x="204" y="150">Conversa</text>
+  <rect class="n" x="28" y="52" width="140" height="52" rx="8"/>
+  <text class="tn" x="98" y="83">Wikipédia</text>
+  <path class="s" d="M172 78H198" marker-end="url(#p)"/>
+  <rect class="n" x="204" y="52" width="140" height="52" rx="8"/>
+  <text class="tn" x="274" y="83">Embedding</text>
+  <path class="s" d="M348 78H374" marker-end="url(#p)"/>
+  <rect class="n" x="380" y="52" width="140" height="52" rx="8"/>
+  <text class="tn" x="450" y="83">pgvector</text>
+  <path class="s" d="M450 108V158" marker-end="url(#p)"/>
+  <rect class="n" x="204" y="164" width="140" height="52" rx="8"/>
+  <text class="tn" x="274" y="195">Pergunta</text>
+  <path class="s" d="M348 190H374" marker-end="url(#p)"/>
+  <rect class="n" x="380" y="164" width="140" height="52" rx="8"/>
+  <text class="tn" x="450" y="195">Busca híbrida</text>
+  <path class="s" d="M524 190H550" marker-end="url(#p)"/>
+  <rect class="n" x="556" y="164" width="140" height="52" rx="8"/>
+  <text class="tn" x="626" y="195">Persona + LLM</text>
+  <path class="s" d="M700 190H726" marker-end="url(#p)"/>
+  <rect class="v" x="732" y="164" width="140" height="52" rx="8"/>
+  <text class="tv" x="802" y="195">Resposta</text>
+</svg>
