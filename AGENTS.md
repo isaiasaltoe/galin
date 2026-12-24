@@ -36,7 +36,8 @@ Uma funcionalidade por vez:
 - `docs/arquitetura.md`: como as peças se ligam e as regras do RAG; ler antes de mexer no RAG
 - `docs/diario.md`: diário do projeto, base de um futuro post de blog; prints em `docs/imagens/`
 - `docs/ideias.md`: brainstorm, nada decidido
-- `prompts/galin.md`: persona, fora do código
+- `prompts/galin.md`: persona, fora do código. Frase citada ali vira tique: citar pouco e conferir a contagem
+  de bordões em `evals/rodar.py`
 - `evals/perguntas.md`: perguntas fixas e critérios; `evals/rodar.py` roda e salva em `evals/resultados/`
 - Criar quando houver conteúdo: `docs/specs/`, `tests/`
 

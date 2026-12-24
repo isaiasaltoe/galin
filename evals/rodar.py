@@ -19,6 +19,7 @@ from openai import RateLimitError  # noqa: E402
 from galin import PERSONA, responder  # noqa: E402
 
 MAX_PALAVRAS = 60
+BORDOES = ["tá ligado", "irmão", "mano", "cara", "parceiro", "pô", "porra", "sacanagem"]
 EM_PARALELO = 2  # a Groq limita a 10 requisições por minuto no plano atual
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF]")
 LISTA = re.compile(r"^\s*([-*•]|\d+[.)])\s", re.MULTILINE)
@@ -76,7 +77,7 @@ def main():
         except RateLimitError as erro:
             return erro, None
 
-    saida, limpas, rodadas = [], 0, 0
+    saida, limpas, rodadas, textos = [], 0, 0, []
     with ThreadPoolExecutor(EM_PARALELO) as executor:
         for (numero, pergunta, _, criterio), (com, sem) in zip(casos, executor.map(rodar_caso, casos)):
             if isinstance(com, RateLimitError):
@@ -84,12 +85,16 @@ def main():
                 saida.append(f"## {numero}. {pergunta}\n\nNÃO RODOU: limite da Groq\n")
                 continue
             rodadas += 1
+            textos.append(com.lower())
             limpas += problemas(com) == "ok"
             print(f"{numero}. {pergunta}\n   [{problemas(com)}] {com}\n", flush=True)
             saida.append(f"## {numero}. {pergunta}\n\nPassa se: {criterio}\n\n**Galin** ({problemas(com)}):\n\n{com}\n")
             if comparar:
                 saida.append(f"**Sem persona** ({problemas(sem)}):\n\n{sem}\n")
     resumo = f"Checagem automática sem problemas: {limpas}/{rodadas}. Não rodaram: {len(casos) - rodadas}"
+    # Bordão em mais da metade das respostas é sinal de tique.
+    contagem = {b: sum(bool(re.search(rf"\b{b}\b", t)) for t in textos) for b in BORDOES}
+    resumo += "\nBordões: " + ", ".join(f"{b} {n}/{rodadas}" for b, n in contagem.items() if n)
     saida = [f"# Evals {datetime.now():%Y-%m-%d %H:%M}\n", f"Modelo: {os.getenv('LLM_MODEL')}\n", resumo + "\n"] + saida
     destino = AQUI / "resultados" / f"{datetime.now():%Y-%m-%d-%H%M%S}.md"
     destino.parent.mkdir(exist_ok=True)

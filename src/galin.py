@@ -25,9 +25,10 @@ EXTRAS = {"reasoning_effort": os.environ["LLM_REASONING"]} if os.getenv("LLM_REA
 
 def lembrar(mensagens):
     """Busca o que o Galin sabe sobre o assunto e devolve como um trecho do prompt."""
-    # Usa as duas últimas perguntas, para "ele era reserva?" ainda saber quem é "ele".
     perguntas = [m["content"] for m in mensagens if m["role"] == "user"][-2:]
-    trechos = [texto for _, texto in buscar(" ".join(perguntas))]
+    # Se a última pergunta não achar nada, junta a anterior: "ele era reserva?" não diz quem é "ele".
+    achados = buscar(perguntas[-1]) or buscar(" ".join(perguntas))
+    trechos = [texto for _, texto in achados]
     if not trechos:
         return ""
     return (

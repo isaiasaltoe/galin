@@ -43,3 +43,15 @@ O difícil foi a nota de corte, porque a busca sempre devolve alguma coisa. Um z
 mais que "quem decidiu a libertadores contra o river?" (0,32), que tinha resposta na base.
 
 **Lição:** testar a busca separada do modelo mostra de quem é o erro.
+
+## 6. O dialeto
+Tirei o vocabulário da transcrição de uma live de um podcast de flamenguistas, contando as palavras mais
+usadas. Só o jeito de falar, sem copiar falas. A persona proibia "mano" por ser "coisa de paulista", mas
+eles usam mais de 30 vezes em uma hora.
+
+Ao citar "tá ligado?" na persona, o Galin passou a usar em todas as respostas do teste. E "dar porrada", que na
+live era criticar, virou "vontade de dar porrada no estádio". Tirei as duas e os evals passaram a contar bordões.
+
+Com a mesma persona, o modelo de 120B soou bem mais natural que o de 9B.
+
+**Lição:** o que é citado na persona vira tique, e gíria sem contexto sai errada.
