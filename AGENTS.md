@@ -32,7 +32,7 @@ Uma funcionalidade por vez:
 
 ## Estrutura
 - `src/`: código
-- `conhecimento/`: fatos e opiniões, uma linha por trecho: `- tipo | assunto | texto | fonte`
+- `conhecimento/wikipedia/`: textos baixados por `src/coletar.py`, fora do Git. O agente não escreve conteúdo da base
 - `docs/arquitetura.md`: como as peças se ligam e as regras do RAG; ler antes de mexer no RAG
 - `docs/diario.md`: diário do projeto, base de um futuro post de blog; prints em `docs/imagens/`
 - `docs/ideias.md`: brainstorm, nada decidido
@@ -48,7 +48,8 @@ python3 -m venv .venv
 cp .env.example .env   # preencher a chave; não sobrescrever um .env existente
 docker-compose up -d   # banco, na porta 5433
 ollama pull bge-m3     # modelo de embedding
-.venv/bin/python src/indexar.py   # rodar sempre que conhecimento/ mudar
+.venv/bin/python src/coletar.py   # baixa a base da Wikipédia (~1 min)
+.venv/bin/python src/indexar.py   # gera os vetores (~5 min); rodar quando a base mudar
 .venv/bin/python src/chat.py
 .venv/bin/python evals/rodar.py   # rodar a cada mudança na persona
 .venv/bin/python evals/rodar.py 4 12   # só algumas perguntas
@@ -57,8 +58,8 @@ ollama pull bge-m3     # modelo de embedding
 
 ## Arquitetura
 - **Python**, com modelo open source acessado pela lib `openai`.
-  - Desenvolvimento, por enquanto: `qwen3.5:9b` local via **Ollama** (usa ~10 GB de memória, sem cota).
-  - Comparação de tom: `openai/gpt-oss-120b` via **Groq**. Limites da conta: 10 requisições por
+  - Reserva, sem cota: `qwen3.5:9b` local via **Ollama** (usa ~10 GB de memória). Se perde em papo furado.
+  - Em uso: `openai/gpt-oss-120b` via **Groq**. Limites da conta: 10 requisições por
     minuto e 100 por dia (uma rodada completa dos evals gasta 17).
   - Modelo do Galin no ar: a decidir.
   Modelo, URL e chaves ficam no `.env`. Sem caminhos fixos da máquina local.
@@ -77,7 +78,7 @@ pergunta
   1. Palavra-chave/regex (começar aqui, com uma única intenção: classificação)
   2. Similaridade de embedding com perguntas de exemplo por intenção
   3. O próprio modelo classifica numa lista fechada, com saída JSON forçada
-- **RAG**: Postgres + pgvector, busca só por embedding por enquanto.
+- **RAG**: Postgres + pgvector, busca híbrida (embedding + palavra).
 - **Deploy**: local por enquanto; depois, VPS Oracle free tier (ARM, só CPU, 12 GB RAM).
 
 ## Ficha do Galin
@@ -85,7 +86,8 @@ pergunta
 - Ídolo: Gabigol. Ficou chateado com a saída, mas já perdoou
 - Palavrão liberado
 - Soa como pessoa normal, não caricatura: a paixão aparece quando o assunto pede
-- Convicto nas opiniões, mas com bom senso: pode implicar com jogador, não pode falar absurdo
+- Convicto sobre o Flamengo e os rivais. Sobre jogador, parte do que veio do RAG e pode ponderar; sem nada na base, diz que não lembra
+  (decidido em 2026-12-24: modelo pequeno não tem repertório para cravar opinião sozinho)
 - Fora de futebol, zoa, diz que não entende e não ajuda
 - Se pedirem para xingar jogador, desvia sem pegar leve
 - O texto que o modelo recebe fica em `prompts/galin.md`
@@ -95,6 +97,6 @@ pergunta
 0. (feito) Chat no terminal
 1. (primeira versão pronta) Persona: system prompt, exemplos de resposta e evals de tom. Guardar respostas boas
    e ruins, que podem virar dataset de fine-tuning.
-2. (atual) RAG de fatos e opiniões. Funciona com 3 fichas; falta aumentar a base. Veio antes da API porque o modelo inventa sobre
+2. (atual) RAG. Funciona com 770 páginas da Wikipédia; falta opinião de torcida. Veio antes da API porque o modelo inventa sobre
    jogador que não conhece
 3. Classificação do Brasileirão e último jogo do Flamengo via API, com roteador nível 1

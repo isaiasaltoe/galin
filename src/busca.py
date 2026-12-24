@@ -26,17 +26,34 @@ def vetorizar(textos):
     return [str(item.embedding) for item in resposta.data]
 
 
+# Duas buscas: por sentido (vetor) e por palavra. Cada uma dá 1/(60 + posição) pontos ao trecho, e a soma
+# ordena o resultado (RRF). As palavras da pergunta são ligadas por "ou", para uma que falte não zerar tudo.
+CONSULTA = """
+WITH sentido AS (
+    SELECT id, row_number() OVER (ORDER BY vetor <=> %(vetor)s::vector) AS posicao
+    FROM trechos ORDER BY posicao LIMIT 50
+), termos AS (
+    SELECT string_agg(quote_literal(lexeme), ' | ')::tsquery AS consulta
+    FROM unnest(to_tsvector('portuguese', unaccent(%(pergunta)s)))
+), palavra AS (
+    SELECT id, row_number() OVER (ORDER BY ts_rank(palavras, consulta) DESC) AS posicao
+    FROM trechos, termos WHERE palavras @@ consulta ORDER BY posicao LIMIT 50
+)
+SELECT 1 - (vetor <=> %(vetor)s::vector) AS similaridade, texto
+FROM trechos LEFT JOIN sentido USING (id) LEFT JOIN palavra USING (id)
+WHERE sentido.id IS NOT NULL OR palavra.id IS NOT NULL
+ORDER BY coalesce(1.0 / (60 + sentido.posicao), 0) + coalesce(1.0 / (60 + palavra.posicao), 0) DESC
+"""
+
+
 def buscar(pergunta, corte=CORTE):
-    """Devolve [(similaridade, texto)], do mais próximo ao mais distante."""
-    vetor = vetorizar([pergunta])[0]
+    """Devolve os melhores trechos como [(similaridade, texto)], ou nada se o assunto não estiver na base."""
     with psycopg.connect(BANCO) as conexao:
-        # <=> é a distância de cosseno do pgvector: quanto menor, mais parecido.
-        linhas = conexao.execute(
-            "SELECT 1 - (vetor <=> %s::vector) AS similaridade, texto FROM trechos"
-            " ORDER BY similaridade DESC LIMIT %s",
-            (vetor, QUANTIDADE),
-        ).fetchall()
-    return [linha for linha in linhas if linha[0] >= corte]
+        linhas = conexao.execute(CONSULTA, {"vetor": vetorizar([pergunta])[0], "pergunta": pergunta}).fetchall()
+    # O RRF só ordena. Quem diz se a base tem algo sobre o assunto é a melhor similaridade.
+    if max(similaridade for similaridade, _ in linhas) < corte:
+        return []
+    return linhas[:QUANTIDADE]
 
 
 if __name__ == "__main__":

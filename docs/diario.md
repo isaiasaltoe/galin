@@ -55,3 +55,26 @@ live era criticar, virou "vontade de dar porrada no estádio". Tirei as duas e o
 Com a mesma persona, o modelo de 120B soou bem mais natural que o de 9B.
 
 **Lição:** o que é citado na persona vira tique, e gíria sem contexto sai errada.
+
+## 7. Da ficha escrita à mão para a Wikipédia
+As fichas eram escritas pelo agente, ou seja, uma IA boa ensinando uma IA pequena. Troquei por uma base que já
+existe: 770 páginas de jogadores do Flamengo na Wikipédia, que viraram 10 mil trechos. "O Obina era bom?" →
+"...ainda tem a cantoria 'Obina é melhor que Eto'o'. Não era o craque do time, mas ajudou na hora que a Nação precisava."
+
+O trabalho difícil foi limpar. Pedir uma página por vez estourou o limite do site, e a limpeza apagava o nome dos
+clubes em cerca de mil frases. Das 20 perguntas de teste da busca, 17 acertaram.
+
+**Lição:** num RAG, boa parte do trabalho é preparar os dados, não a IA.
+
+## 8. O dia em que o Ronaldinho virou tricolor
+![O Galin dizendo que o Ronaldinho não passou pelo Flamengo](imagens/2026-12-24-ronaldinho-no-fluminense.png)
+
+A base tinha a passagem dele pelo Flamengo, mas a busca trouxe dois trechos do Fluminense, e o certo ficou em
+11º lugar. Para o embedding, "Ronaldinho num clube carioca" é quase a mesma coisa. Além disso, meu corte tinha
+separado o texto do nome do clube.
+
+Coloquei o clube no título de cada trecho e somei uma busca por palavra. O teste foi de 20 para 22 acertos em 26.
+Só o título já levava a 21. A busca híbrida resolveu o maior artilheiro e o David Luiz, mas perdeu "quem fez o
+gol do título de 2009?", que o embedding sozinho acertava.
+
+**Lição:** cada busca erra de um jeito. Sem um teste fixo, eu só teria visto o que melhorou.
