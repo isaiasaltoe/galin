@@ -104,6 +104,6 @@ pergunta
 0. (feito) Chat no terminal
 1. (primeira versão pronta) Persona: system prompt, exemplos de resposta e evals de tom. Guardar respostas boas
    e ruins, que podem virar dataset de fine-tuning.
-2. (primeira versão pronta) RAG. Funciona com 770 páginas da Wikipédia; falta opinião de torcida. Veio antes da API porque o modelo inventa sobre
+2. (primeira versão pronta) RAG. Funciona com 845 páginas da Wikipédia; falta opinião de torcida. Veio antes da API porque o modelo inventa sobre
    jogador que não conhece
 3. (atual) Classificação do Brasileirão e último jogo do Flamengo via API, com tool calling

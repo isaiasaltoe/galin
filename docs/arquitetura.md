@@ -27,8 +27,8 @@ São três fluxos separados. Só o terceiro roda durante a conversa.
 | `prompts/galin.md` | como ele fala | pronta (1ª versão) |
 | `src/galin.py`, `src/chat.py` | monta o prompt e conversa | prontos, já usam a busca |
 | `evals/rodar.py`, `evals/busca.py` | medem as respostas e a busca | prontos |
-| `src/coletar.py` | baixa as páginas dos jogadores do Flamengo | pronto |
-| `conhecimento/wikipedia/` | textos baixados, fora do Git | 770 páginas |
+| `src/coletar.py` | baixa as páginas dos jogadores, goleiros e presidentes do Flamengo | pronto |
+| `conhecimento/wikipedia/` | textos baixados, fora do Git | 845 páginas |
 | `src/indexar.py` | texto → vetor → banco | pronto |
 | `src/busca.py` | pergunta → trechos mais próximos | pronto |
 | Postgres + pgvector | guarda e compara os vetores; pode ser recriado a partir dos textos | pronto (`compose.yaml`) |
@@ -37,7 +37,7 @@ São três fluxos separados. Só o terceiro roda durante a conversa.
 
 ## O que o banco guarda
 
-Uma tabela, `trechos`, com uma linha por pedaço de página (cerca de 10 mil):
+Uma tabela, `trechos`, com uma linha por pedaço de página (cerca de 11 mil):
 
 | Coluna | Exemplo |
 |---|---|
@@ -56,6 +56,8 @@ Cada página é dividida por seção, em trechos de cerca de 800 caracteres.
 - Todo trecho começa com o nome do jogador e o caminho das seções: `Ronaldinho Gaúcho (Carreira, Flamengo, ...)`.
 - A busca é híbrida: por sentido (vetor) e por palavra (`tsvector`), juntadas por posição (RRF). Só o
   embedding trazia o jogador certo no clube errado.
+- Dois bônus na ordenação: trecho de quem é citado pelo nome na pergunta e trecho de seção do Flamengo. Sem eles,
+  "e o goleiro muralha?" trazia o Muralha no Coritiba.
 - Se a melhor similaridade ficar abaixo da nota de corte, nada vai para o prompt.
 - A Wikipédia só traz fatos. A opinião vem da persona em cima deles; opinião de torcida é uma etapa futura.
 - Vocabulário e jeito de falar ficam na persona, não na base.
@@ -78,5 +80,5 @@ Testar separado mostra se o erro foi da busca ou do modelo.
 
 ## Decisões em aberto
 
-- Nota de corte: 0,47. O teste da busca acerta 22 de 26
+- Nota de corte: 0,47. O teste da busca acerta 27 de 30
 - Modelo do Galin no ar

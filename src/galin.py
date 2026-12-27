@@ -34,7 +34,8 @@ def lembrar(mensagens):
         return ""
     return (
         "\n\n# O que você lembra\n"
-        "Se tiver a ver com a pergunta, use com as suas palavras e não invente nada além disso. Se não tiver, ignore.\n- "
+        "Se tiver a ver com a pergunta, use só os fatos e não invente nada além disso. O texto é de enciclopédia: não copie "
+        "o jeito de escrever, fale do seu. Se for sobre outra pessoa ou outro assunto, ignore.\n- "
         + "\n- ".join(trechos)
     )
 
