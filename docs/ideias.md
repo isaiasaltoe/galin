@@ -62,3 +62,9 @@ Scraping do X/Twitter vai contra os termos de uso e a API é cara.
 3. Base de opiniões com RAG: aprender embeddings e busca vetorial
 4. Opinião baseada em estatística
 5. Fine-tuning da voz, usando como dataset as respostas boas e ruins guardadas nas etapas anteriores
+
+## Histórico de jogos e temporadas (2026-12-27)
+- **Placares e tabelas antigos numa tabela SQL**, no mesmo Postgres, e não no RAG: placares são quase iguais entre si
+  para o embedding, e a busca não sabe contar. Seria uma ferramenta com parâmetros, tipo `buscar_jogos(adversario, ano)`.
+  Falta achar a fonte dos dados. Só depois das duas primeiras ferramentas.
+- **Páginas da Wikipédia sobre temporadas e finais no RAG**, para dar mais memória de torcedor. Hoje só há jogadores.

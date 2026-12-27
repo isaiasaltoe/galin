@@ -15,8 +15,9 @@ São três fluxos separados. Só o terceiro roda durante a conversa.
 
 3. RESPONDER (a cada pergunta)
    pergunta → embedding → busca no banco ─┐
-                    API de futebol (depois) ─┤
                                   persona ─┴→ modelo de linguagem → resposta
+                                               │        ↑
+                                               └→ ESPN ─┘  (só se o modelo pedir uma ferramenta)
 ```
 
 ## Peças
@@ -31,7 +32,8 @@ São três fluxos separados. Só o terceiro roda durante a conversa.
 | `src/indexar.py` | texto → vetor → banco | pronto |
 | `src/busca.py` | pergunta → trechos mais próximos | pronto |
 | Postgres + pgvector | guarda e compara os vetores; pode ser recriado a partir dos textos | pronto (`compose.yaml`) |
-| API de futebol | tabela e resultados | etapa seguinte |
+| `src/futebol.py` | ferramentas com a tabela e o último jogo, via ESPN | pronto (1ª versão) |
+| `evals/ferramentas.py`, `tests/` | medem a escolha da ferramenta e testam as funções | prontos |
 
 ## O que o banco guarda
 
