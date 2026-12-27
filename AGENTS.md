@@ -39,7 +39,9 @@ Uma funcionalidade por vez:
 - `prompts/galin.md`: persona, fora do código. Frase citada ali vira tique: citar pouco e conferir a contagem
   de bordões em `evals/rodar.py`
 - `evals/perguntas.md`: perguntas fixas e critérios; `evals/rodar.py` roda e salva em `evals/resultados/`
-- Criar quando houver conteúdo: `docs/specs/`, `tests/`
+- `docs/specs/`: spec de cada funcionalidade
+- `src/futebol.py`: ferramentas do modelo e o único arquivo que conhece a ESPN (API não oficial, sem chave)
+- `tests/`: testes sem internet, com respostas da ESPN salvas em `tests/espn/`
 
 ## Como rodar
 ```
@@ -54,30 +56,35 @@ ollama pull bge-m3     # modelo de embedding
 .venv/bin/python evals/rodar.py   # rodar a cada mudança na persona
 .venv/bin/python evals/rodar.py 4 12   # só algumas perguntas
 .venv/bin/python evals/busca.py   # mede só a busca do RAG
+.venv/bin/python evals/ferramentas.py   # mede se o modelo pede a ferramenta certa (15 requisições)
+.venv/bin/python -m unittest discover tests   # testes, sem internet nem cota
 ```
 
 ## Arquitetura
 - **Python**, com modelo open source acessado pela lib `openai`.
   - Reserva, sem cota: `qwen3.5:9b` local via **Ollama** (usa ~10 GB de memória). Se perde em papo furado.
   - Em uso: `openai/gpt-oss-120b` via **Groq**. Limites da conta: 10 requisições por
-    minuto e 100 por dia (uma rodada completa dos evals gasta 17).
+    minuto e 100 por dia, e 8 mil tokens por minuto (uns 2 mil por requisição, então na prática são 3 ou 4 por
+    minuto). Uma rodada completa dos evals gasta pelo menos 17; pergunta que usa ferramenta gasta 2.
   - Modelo do Galin no ar: a decidir.
   Modelo, URL e chaves ficam no `.env`. Sem caminhos fixos da máquina local.
-- **Pipeline, não agente**: o código decide o que buscar; o modelo só escreve a resposta com a
-  voz do Galin. Motivo: mais previsível e mais simples de depurar que tool calling livre.
+- **Tool calling para dados de futebol**: o modelo pede a ferramenta, o nosso código executa e devolve o resultado.
+  Motivo: palavra-chave não cobre os jeitos de perguntar ("dá pra ser campeão ainda?"). Decidido em 2026-12-27, no
+  lugar do roteador por níveis.
+  - Começar com duas, sem parâmetros: `ver_classificacao` e `ver_ultimo_jogo`.
+  - No máximo uma rodada de ferramentas por pergunta.
+  - Se a API falhar, a ferramenta devolve que está sem o dado, e o Galin diz que não sabe.
+  - Um teste fixo mede se o modelo pede a ferramenta certa, ou nenhuma. Trava no código só se ele errar na prática.
+- **O RAG não é ferramenta**: o código busca sempre, sem depender de o modelo lembrar.
 
 ```
 pergunta
   ├─ RAG: busca sempre, usa só resultados com score alto
-  ├─ roteador: decide a intenção (+ extrai nome de jogador)
-  │     └─ se precisa de dados → chama o endpoint certo da API
-  └─ prompt = persona + opiniões do RAG + dados da API + pergunta → modelo escreve
+  └─ persona + trechos do RAG + pergunta + lista de ferramentas → modelo
+        ├─ responde direto
+        └─ pede ferramenta → código chama a API → modelo responde com o dado
 ```
 
-- **Roteador evolui por níveis**, subindo só quando o anterior mostrar limitação na prática:
-  1. Palavra-chave/regex (começar aqui, com uma única intenção: classificação)
-  2. Similaridade de embedding com perguntas de exemplo por intenção
-  3. O próprio modelo classifica numa lista fechada, com saída JSON forçada
 - **RAG**: Postgres + pgvector, busca híbrida (embedding + palavra).
 - **Deploy**: local por enquanto; depois, VPS Oracle free tier (ARM, só CPU, 12 GB RAM).
 
@@ -97,6 +104,6 @@ pergunta
 0. (feito) Chat no terminal
 1. (primeira versão pronta) Persona: system prompt, exemplos de resposta e evals de tom. Guardar respostas boas
    e ruins, que podem virar dataset de fine-tuning.
-2. (atual) RAG. Funciona com 770 páginas da Wikipédia; falta opinião de torcida. Veio antes da API porque o modelo inventa sobre
+2. (primeira versão pronta) RAG. Funciona com 845 páginas da Wikipédia; falta opinião de torcida. Veio antes da API porque o modelo inventa sobre
    jogador que não conhece
-3. Classificação do Brasileirão e último jogo do Flamengo via API, com roteador nível 1
+3. (atual) Classificação do Brasileirão e último jogo do Flamengo via API, com tool calling

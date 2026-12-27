@@ -1,4 +1,4 @@
-"""Baixa da Wikipédia as páginas dos jogadores do Flamengo para conhecimento/wikipedia/.
+"""Baixa da Wikipédia as páginas dos jogadores e presidentes do Flamengo para conhecimento/wikipedia/.
 
 Conteúdo da Wikipédia, licença CC BY-SA 4.0. Pede 50 páginas por vez para não sobrecarregar o site.
 """
@@ -13,7 +13,12 @@ from pathlib import Path
 import mwparserfromhell
 
 PASTA = Path(__file__).resolve().parent.parent / "conhecimento" / "wikipedia"
-CATEGORIA = "Categoria:Futebolistas do Clube de Regatas do Flamengo"
+# Na Wikipédia, os goleiros ficam numa categoria à parte.
+CATEGORIAS = [
+    "Categoria:Futebolistas do Clube de Regatas do Flamengo",
+    "Categoria:Goleiros do Clube de Regatas do Flamengo",
+    "Categoria:Presidentes do Clube de Regatas do Flamengo",
+]
 
 
 def consultar(**parametros):
@@ -65,9 +70,11 @@ def limpar(wikitexto):
 
 def main():
     PASTA.mkdir(parents=True, exist_ok=True)
-    ids = []
-    for dados in consultar(list="categorymembers", cmtitle=CATEGORIA, cmtype="page", cmlimit=500):
-        ids += [str(pagina["pageid"]) for pagina in dados["categorymembers"]]
+    ids = {}  # dicionário para não repetir quem está nas duas categorias
+    for categoria in CATEGORIAS:
+        for dados in consultar(list="categorymembers", cmtitle=categoria, cmtype="page", cmlimit=500):
+            ids |= {str(pagina["pageid"]): None for pagina in dados["categorymembers"]}
+    ids = list(ids)
     for inicio in range(0, len(ids), 50):
         lote = "|".join(ids[inicio : inicio + 50])
         for dados in consultar(prop="revisions", rvprop="content", rvslots="main", pageids=lote):

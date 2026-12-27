@@ -26,6 +26,11 @@ CASOS = [
     ("o david luiz foi bem no flamengo?", ["David Luiz", "Flamengo"]),
     ("lembra do paqueta no flamengo?", ["Paquetá", "Flamengo"]),
     ("e o romário no vasco?", ["Romário", "Vasco"]),
+    # Goleiros: ficaram fora da primeira coleta
+    ("e o goleiro muralha?", ["Muralha", "criticado"]),
+    ("o que tu acha do diego alves?", ["Diego Alves", "Flamengo"]),
+    ("o bruno era bom goleiro?", ["Bruno", "goleiro"]),
+    ("o bap é bom presidente?", ["Bap", "presidente"]),
     ("oi", None),
     ("tudo bem?", None),
     ("não gosto de uva passa", None),

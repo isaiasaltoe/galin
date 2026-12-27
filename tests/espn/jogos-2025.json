@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "date": "2025-12-10T17:00Z",
+      "league": {
+        "name": "FIFA Intercontinental Cup"
+      },
+      "competitions": [
+        {
+          "status": {
+            "type": {
+              "name": "STATUS_FULL_TIME",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "displayName": "Cruz Azul"
+              },
+              "score": {
+                "displayValue": "1",
+                "shootoutScore": null
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "displayName": "Flamengo"
+              },
+              "score": {
+                "displayValue": "2",
+                "shootoutScore": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2025-12-13T17:00Z",
+      "league": {
+        "name": "FIFA Intercontinental Cup"
+      },
+      "competitions": [
+        {
+          "status": {
+            "type": {
+              "name": "STATUS_FULL_TIME",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "displayName": "Flamengo"
+              },
+              "score": {
+                "displayValue": "2",
+                "shootoutScore": null
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "displayName": "Pyramids FC"
+              },
+              "score": {
+                "displayValue": "0",
+                "shootoutScore": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2025-12-17T17:00Z",
+      "league": {
+        "name": "FIFA Intercontinental Cup"
+      },
+      "competitions": [
+        {
+          "status": {
+            "type": {
+              "name": "STATUS_FINAL_PEN",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "displayName": "Paris Saint-Germain"
+              },
+              "score": {
+                "displayValue": "1",
+                "shootoutScore": 2.0
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "displayName": "Flamengo"
+              },
+              "score": {
+                "displayValue": "1",
+                "shootoutScore": 1.0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

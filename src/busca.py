@@ -14,8 +14,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
 
 BANCO = os.environ["DATABASE_URL"]
-QUANTIDADE = 3
+QUANTIDADE = 4
 CORTE = 0.47  # escolhido com evals/busca.py; rever quando o conhecimento crescer
+BONUS = 0.005  # a mais para trecho de seção do Flamengo: sem dizer o clube, é dele que se fala. Ver evals/busca.py
+BONUS_NOME = 0.01  # a mais quando a pergunta cita o nome que está no título da página
 
 embedder = OpenAI(api_key="ollama", base_url=os.environ["EMBED_BASE_URL"])
 
@@ -42,14 +44,18 @@ WITH sentido AS (
 SELECT 1 - (vetor <=> %(vetor)s::vector) AS similaridade, texto
 FROM trechos LEFT JOIN sentido USING (id) LEFT JOIN palavra USING (id)
 WHERE sentido.id IS NOT NULL OR palavra.id IS NOT NULL
-ORDER BY coalesce(1.0 / (60 + sentido.posicao), 0) + coalesce(1.0 / (60 + palavra.posicao), 0) DESC
+ORDER BY coalesce(1.0 / (60 + sentido.posicao), 0) + coalesce(1.0 / (60 + palavra.posicao), 0)
+    + CASE WHEN split_part(texto, ':', 1) LIKE '%%Flamengo%%' THEN %(bonus)s ELSE 0 END
+    + CASE WHEN to_tsvector('portuguese', unaccent(split_part(titulo, ' (', 1))) @@ (SELECT consulta FROM termos)
+      THEN %(bonus_nome)s ELSE 0 END DESC
 """
 
 
 def buscar(pergunta, corte=CORTE):
     """Devolve os melhores trechos como [(similaridade, texto)], ou nada se o assunto não estiver na base."""
     with psycopg.connect(BANCO) as conexao:
-        linhas = conexao.execute(CONSULTA, {"vetor": vetorizar([pergunta])[0], "pergunta": pergunta}).fetchall()
+        valores = {"vetor": vetorizar([pergunta])[0], "pergunta": pergunta, "bonus": BONUS, "bonus_nome": BONUS_NOME}
+        linhas = conexao.execute(CONSULTA, valores).fetchall()
     # O RRF só ordena. Quem diz se a base tem algo sobre o assunto é a melhor similaridade.
     if max(similaridade for similaridade, _ in linhas) < corte:
         return []

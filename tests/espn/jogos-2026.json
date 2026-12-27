@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "date": "2026-11-21T19:30Z",
+      "league": {
+        "name": "Brazilian Serie A"
+      },
+      "competitions": [
+        {
+          "status": {
+            "type": {
+              "name": "STATUS_FULL_TIME",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "displayName": "Palmeiras"
+              },
+              "score": {
+                "displayValue": "1",
+                "shootoutScore": null
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "displayName": "Flamengo"
+              },
+              "score": {
+                "displayValue": "1",
+                "shootoutScore": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29T19:00Z",
+      "league": {
+        "name": "Brazilian Serie A"
+      },
+      "competitions": [
+        {
+          "status": {
+            "type": {
+              "name": "STATUS_FULL_TIME",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "displayName": "Coritiba"
+              },
+              "score": {
+                "displayValue": "2",
+                "shootoutScore": null
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "displayName": "Flamengo"
+              },
+              "score": {
+                "displayValue": "2",
+                "shootoutScore": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03T00:30Z",
+      "league": {
+        "name": "Brazilian Serie A"
+      },
+      "competitions": [
+        {
+          "status": {
+            "type": {
+              "name": "STATUS_FULL_TIME",
+              "completed": true
+            }
+          },
+          "competitors": [
+            {
+              "homeAway": "home",
+              "team": {
+                "displayName": "Flamengo"
+              },
+              "score": {
+                "displayValue": "0",
+                "shootoutScore": null
+              }
+            },
+            {
+              "homeAway": "away",
+              "team": {
+                "displayName": "Chapecoense"
+              },
+              "score": {
+                "displayValue": "0",
+                "shootoutScore": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

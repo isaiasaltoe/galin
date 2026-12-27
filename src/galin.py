@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from busca import buscar
+from futebol import descricoes, executar
 
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
@@ -33,9 +34,21 @@ def lembrar(mensagens):
         return ""
     return (
         "\n\n# O que você lembra\n"
-        "Se tiver a ver com a pergunta, use com as suas palavras e não invente nada além disso. Se não tiver, ignore.\n- "
+        "Se tiver a ver com a pergunta, use só os fatos e não invente nada além disso. O texto é de enciclopédia: não copie "
+        "o jeito de escrever, fale do seu. Se for sobre outra pessoa ou outro assunto, ignore.\n- "
         + "\n- ".join(trechos)
     )
+
+
+def _chamar(mensagens, **opcoes):
+    resposta = client.chat.completions.create(model=os.getenv("LLM_MODEL"), messages=mensagens, **EXTRAS, **opcoes)
+    return resposta.choices[0].message
+
+
+def primeira_chamada(mensagens, persona=PERSONA):
+    """Manda a conversa com a lista de ferramentas. O modelo responde direto ou pede uma delas."""
+    conversa = [{"role": "system", "content": persona + lembrar(mensagens)}] + mensagens
+    return conversa, _chamar(conversa, tools=descricoes())
 
 
 def responder(mensagens, persona=PERSONA):
@@ -43,10 +56,22 @@ def responder(mensagens, persona=PERSONA):
 
     Com persona=None, responde o modelo puro (usado para comparação nos evals).
     """
-    sistema = [{"role": "system", "content": persona + lembrar(mensagens)}] if persona else []
-    resposta = client.chat.completions.create(
-        model=os.getenv("LLM_MODEL"),
-        messages=sistema + mensagens,
-        **EXTRAS,
-    )
-    return resposta.choices[0].message.content
+    if not persona:
+        return _chamar(mensagens).content
+
+    conversa, resposta = primeira_chamada(mensagens, persona)
+    if not resposta.tool_calls:
+        return resposta.content
+
+    conversa.append({
+        "role": "assistant",
+        "content": resposta.content or "",
+        "tool_calls": [
+            {"id": p.id, "type": "function", "function": {"name": p.function.name, "arguments": p.function.arguments}}
+            for p in resposta.tool_calls
+        ],
+    })
+    for pedido in resposta.tool_calls:
+        conversa.append({"role": "tool", "tool_call_id": pedido.id, "content": executar(pedido.function.name)})
+    # tool_choice="none": agora ele só pode responder, o que impede um loop de ferramentas.
+    return _chamar(conversa, tools=descricoes(), tool_choice="none").content
